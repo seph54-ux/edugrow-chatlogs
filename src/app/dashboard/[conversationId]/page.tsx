@@ -11,6 +11,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface Message {
   id: string;
@@ -94,12 +96,13 @@ export default function ConversationPage() {
         <div className="max-w-4xl mx-auto space-y-8">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-              <MessageSquare className="w-12 h-12 mb-4 opacity-20" />
+              <MessageSquareIcon className="w-12 h-12 mb-4 opacity-20" />
               <p>No messages in this session yet.</p>
             </div>
           ) : (
             messages.map((msg, index) => {
-              const isAssistant = msg.role?.toLowerCase() === "assistant" || msg.role?.toLowerCase() === "bot" || msg.role?.toLowerCase() === "ai";
+              const roleLower = msg.role?.toLowerCase();
+              const isAssistant = roleLower === "assistant" || roleLower === "bot" || roleLower === "ai" || roleLower === "system";
               const date = msg.createdAt ? msg.createdAt.toDate() : null;
 
               return (
@@ -131,13 +134,18 @@ export default function ConversationPage() {
                   </div>
                   
                   <div className={cn(
-                    "relative max-w-[85%] px-5 py-4 rounded-2xl shadow-sm text-sm leading-relaxed",
+                    "relative max-w-[85%] px-5 py-4 rounded-2xl shadow-sm",
                     isAssistant 
                       ? "bg-white border border-border text-foreground rounded-tl-none" 
                       : "bg-primary text-primary-foreground rounded-tr-none"
                   )}>
-                    <div className="whitespace-pre-wrap break-words">
-                      {msg.content}
+                    <div className={cn(
+                      "prose prose-sm max-w-none break-words",
+                      isAssistant ? "prose-neutral" : "prose-invert"
+                    )}>
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {msg.content}
+                      </ReactMarkdown>
                     </div>
                   </div>
                 </div>
@@ -151,7 +159,7 @@ export default function ConversationPage() {
   );
 }
 
-function MessageSquare({ className }: { className?: string }) {
+function MessageSquareIcon({ className }: { className?: string }) {
   return (
     <svg 
       xmlns="http://www.w3.org/2000/svg" 
