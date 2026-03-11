@@ -21,9 +21,3 @@ A secure administrative viewer for monitoring and auditing AI-driven chat intera
 - **Icons**: Lucide React
 - **Typography**: Poppins (Body) & Acumin Variable Concept (Headings)
 
-## Getting Started
-
-To get started with the development:
-1. Ensure your Firebase configuration is correctly set in `src/firebase/config.ts`.
-2. Deploy the Firestore rules provided in `firestore.rules` to your Firebase project.
-3. Run `npm run dev` to start the local development server.
