@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "Conversation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Conversation",
+      "type": "object",
+      "description": "Represents a unique chat conversation session. This entity serves primarily as a container identified by its unique ID for organizing messages.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Conversation entity."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a single message within a chat conversation, containing its content, sender role, and timestamp.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Message entity."
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Reference to the Conversation this message belongs to. (Relationship: Conversation 1:N Message)"
+        },
+        "content": {
+          "type": "string",
+          "description": "The actual text content of the message."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the sender of the message (e.g., 'user', 'assistant')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the message was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "conversationId",
+        "content",
+        "role",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/caseStudies/{caseStudyId}",
+        "definition": {
+          "entityName": "caseStudy",
+          "schema": {
+            "$ref": "#/backend/entities/caseStudy"
+          },
+          "description": "Collection for public case studies. Allows public read access and admin-only write access."
+        }
+      },
+      {
+        "path": "/acquisitionListings/{listingId}",
+        "definition": {
+          "entityName": "acquisitionListing",
+          "schema": {
+            "$ref": "#/backend/entities/acquisitionListing"
+          },
+          "description": "Collection for public acquisition listings. Allows public read access and admin-only write access."
+        }
+      },
+      {
+        "path": "/articles/{articleId}",
+        "definition": {
+          "entityName": "article",
+          "schema": {
+            "$ref": "#/backend/entities/article"
+          },
+          "description": "Collection for public articles. Allows public read access and admin-only write access."
+        }
+      },
+      {
+        "path": "/leads/{leadId}",
+        "definition": {
+          "entityName": "lead",
+          "schema": {
+            "$ref": "#/backend/entities/lead"
+          },
+          "description": "Collection for lead generation. Allows public create (for new leads) and admin-only read, update, and delete access."
+        }
+      },
+      {
+        "path": "/conversations/{sessionId}",
+        "definition": {
+          "entityName": "Conversation",
+          "schema": {
+            "$ref": "#/backend/entities/Conversation"
+          },
+          "description": "Top-level collection for chat conversation sessions. Allows universal create/update access (for logging by the other website) and authenticated user read access (for the ChatStream Viewer)."
+        }
+      },
+      {
+        "path": "/conversations/{sessionId}/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Subcollection storing individual messages within a specific conversation session. Allows universal create access (for logging by the other website) and authenticated user read access (for the ChatStream Viewer). The 'conversationId' field is implicitly available from the path for authorization rules, and explicitly in the document for data integrity and querying."
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "role_admin",
+          "schema": {
+            "$ref": "#/backend/entities/role_admin"
+          },
+          "description": "Dedicated collection for storing admin role assignments. Used for database-backed access control (DBAC) through an 'exists' check. This collection is intentionally inaccessible for read/write by any user, ensuring its integrity as an authorization source."
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure is designed to support both the existing website's requirements (public marketing content, lead generation, admin-only access for certain data, and public write for chat logs) and the new ChatStream Viewer application's requirement for authenticated-user-only read access to chat logs.\n\n### Authorization Independence\nAuthorization independence is critically achieved by avoiding hierarchical dependencies in security rules. Instead, authorization relies on:\n1.  **Global Admin Roles:** The `/roles_admin/{userId}` collection serves as a direct, top-level lookup for administrative privileges. This design ensures that the `isAdmin()` function can perform an `exists()` check without needing to traverse document hierarchies, directly supporting atomic operations and debugging simplicity.\n2.  **Global Authentication Status:** For chat logs, read access is granted based on `request.auth != null`. This check is performed on the user's authentication state directly, independent of any document data or parent-child relationships within the database. Write access to chat logs remains universally allowed (`if true`), catering to the logging functionality of the other website without requiring specific user authentication.\n3.  **Path-Based Context:** For nested data like messages, the `conversationId` is part of the path (`/conversations/{sessionId}/messages/{messageId}`). This makes the parent context (the specific conversation) directly available in the security rules without needing `get()` calls to the parent `Conversation` document. The `conversationId` field within the `Message` document serves data integrity and querying purposes but is not strictly required for authorization rules due to its presence in the path.\n\nThis approach ensures that authorization rules are concise, robust, and do not introduce performance or complexity issues related to cross-document reads.\n\n### QAPs (Rules are not Filters)\nThis structure effectively supports QAPs for all collections:\n*   **Public Content (`caseStudies`, `acquisitionListings`, `articles`):** Read access is `if true`, allowing all clients to fetch all documents. List operations will return complete, unfitered results, respecting QAPs.\n*   **Lead Generation (`leads`):** Create access is `if true`, read/update/delete is `if isAdmin()`. For an admin, all leads are readable, ensuring `list` operations return complete results for authorized users without implicit filtering.\n*   **Chat Logs (`conversations`, `messages`):** Read access is `if request.auth != null`. This means *all authenticated users* can read *all* conversations and their messages. This design allows `list` operations to return all available chat sessions or all messages within a session for any authenticated user, thus respecting QAPs. The write access for chat logs remains `if true` to enable the other website's logging functionality, which is also a non-filtering rule.\n\n### Structural Segregation and Access Modeling\nCollections are segregated based on their security posture (e.g., public read vs. authenticated read vs. admin write), minimizing rule complexity. User-owned or collaborative data patterns are not strictly applicable to `Conversation` and `Message` entities, as they function more as system-generated logs viewable by a class of users (authenticated users or admins). The `roles_admin` collection is a clear example of DBAC (Database-Backed Access Control) using existence checks.\n\nIn summary, the design prioritizes atomic authorization checks, clear intent, and robust list operations, ensuring a secure and debuggable Firestore implementation for both integrated applications."
+  }
+}

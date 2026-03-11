@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * FIRESTORE SECURITY RULES DOCUMENTATION
+     *
+     * Core Philosophy:
+     * This ruleset implements a dual-access model designed for a multi-application environment. 
+     * It supports a public-facing website for marketing and lead generation, an automated 
+     * logging system for chat conversations, and a "ChatStream Viewer" for internal users.
+     *
+     * Data Structure:
+     * - Public Collections: /caseStudies, /acquisitionListings, /articles (Public Read, Admin Write).
+     * - Lead Generation: /leads (Public Create, Admin Read/Write).
+     * - Chat Logs: /conversations and nested /messages. (Public/Anonymous Write for logging, Authenticated Read).
+     * - System: /roles_admin (Private lookup for administrative privileges).
+     *
+     * Key Security Decisions:
+     * 1. Database-Backed Access Control (DBAC): Administrative rights are determined by the 
+     *    presence of a document in the /roles_admin collection.
+     * 2. Open Logging: Chat sessions and messages allow open creation/updates to support 
+     *    unauthenticated logging from various front-ends.
+     * 3. Authenticated Viewer: Read access to chat logs is restricted to any signed-in user, 
+     *    ensuring the Viewer app is secure while remaining flexible for internal teams.
+     * 4. Structural Segregation: Administrative roles are kept in a separate, non-readable 
+     *    collection to prevent user discovery or escalation.
+     */
+
+    // --- HELPER FUNCTIONS ---
+
+    // Checks if the user is authenticated via Firebase Auth
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Checks if the authenticated user has an entry in the admin roles collection
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    // Combines admin check with existence check for updates and deletes
+    function isExistingAdmin() {
+      return isAdmin() && resource != null;
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for marketing content collections.
+     * @path /caseStudies/{id}, /acquisitionListings/{id}, /articles/{id}
+     * @allow (get, list) if true; (create) if isAdmin()
+     * @deny (write) if user is not an admin.
+     * @principle Public consumption with administrative control over content.
+     */
+    match /caseStudies/{id} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    match /acquisitionListings/{id} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    match /articles/{id} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Rules for lead generation data.
+     * @path /leads/{leadId}
+     * @allow (create) if true; (get, list) if isAdmin()
+     * @deny (read) if user is not an admin.
+     * @principle Allows anonymous submissions while protecting PII from public view.
+     */
+    match /leads/{leadId} {
+      allow create: if true;
+      allow get, list: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Top-level chat sessions. Supports logging and viewing.
+     * @path /conversations/{sessionId}
+     * @allow (create, update) if true; (get, list) if isSignedIn()
+     * @deny (get, list) if user is not signed in.
+     * @principle Flexible writes for logging; authenticated access for viewing.
+     */
+    match /conversations/{sessionId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if true;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Nested messages within a conversation.
+     * @path /conversations/{sessionId}/messages/{messageId}
+     * @allow (create) if true; (get, list) if isSignedIn()
+     * @deny (create) if session ID in data mismatches path.
+     * @principle Enforces relational integrity between the message and its parent session.
+     */
+    match /conversations/{sessionId}/messages/{messageId} {
+      allow get, list: if isSignedIn();
+      allow create: if request.resource.data.conversationId == sessionId;
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Administrative roles lookup collection.
+     * @path /roles_admin/{userId}
+     * @allow none
+     * @deny (all) always.
+     * @principle This collection is a system-only lookup and should never be accessed directly by clients.
+     */
+    match /roles_admin/{userId} {
+      allow get, list, create, update, delete: if false;
+    }
+  }
+}
