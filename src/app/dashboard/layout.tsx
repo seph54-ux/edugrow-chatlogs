@@ -36,11 +36,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex h-screen w-full bg-background overflow-hidden">
         <Sidebar className="border-r border-sidebar-border bg-sidebar">
           <SidebarHeader className="p-6 border-b border-sidebar-border/30">
-            <div className="flex items-center gap-2">
-              <div className="bg-primary p-2 rounded-lg shadow-lg shadow-primary/20">
-                <History className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-headline font-bold text-white text-lg tracking-tight">Edugrow Logs</span>
+            <div className="flex items-center justify-center py-4">
+              <img src="/Edugrow-logo-text.png" alt="Edugrow ChatLogs Logo" className="h-10 object-contain" />
             </div>
           </SidebarHeader>
           <SidebarContent className="p-2">
