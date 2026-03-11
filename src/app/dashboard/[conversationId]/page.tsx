@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { collection, query, orderBy, onSnapshot, Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { format } from "date-fns";
-import { User, Bot, Clock, Hash } from "lucide-react";
+import { User, Bot, Clock, Hash, MessageSquare } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -78,17 +78,17 @@ export default function ConversationPage() {
             <Hash className="w-4 h-4 md:w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm md:text-xl font-headline font-bold text-primary truncate max-w-[150px] sm:max-w-md">
+            <h2 className="text-sm md:text-xl font-headline font-bold text-foreground truncate max-w-[150px] sm:max-w-md">
               Session {conversationId}
             </h2>
-            <div className="flex items-center gap-2 text-[10px] md:text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 text-[10px] md:text-xs text-muted-foreground font-body">
               <Clock className="w-3 h-3 shrink-0" />
-              <span className="truncate">{messages.length} messages</span>
+              <span className="truncate">{messages.length} messages logged</span>
             </div>
           </div>
         </div>
-        <Badge variant="outline" className="bg-accent/10 text-accent-foreground border-accent/20 text-[10px] md:text-xs shrink-0">
-          Live
+        <Badge variant="outline" className="bg-accent/10 text-primary border-primary/20 text-[10px] md:text-xs shrink-0 font-body">
+          Audit Trail
         </Badge>
       </header>
 
@@ -96,9 +96,9 @@ export default function ConversationPage() {
       <ScrollArea className="flex-1 px-4 py-6 md:py-8">
         <div className="max-w-4xl mx-auto space-y-6 md:space-y-8">
           {messages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-              <MessageSquareIcon className="w-12 h-12 mb-4 opacity-20" />
-              <p className="text-sm">No messages in this session yet.</p>
+            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground/30">
+              <MessageSquare className="w-16 h-16 mb-4 opacity-20" />
+              <p className="text-sm font-body">No data captured for this session.</p>
             </div>
           ) : (
             messages.map((msg, index) => {
@@ -120,29 +120,29 @@ export default function ConversationPage() {
                   )}>
                     <div className={cn(
                       "p-1 rounded-md",
-                      isAssistant ? "bg-accent/20 text-accent-foreground" : "bg-primary/10 text-primary"
+                      isAssistant ? "bg-accent/20 text-primary" : "bg-primary/10 text-primary"
                     )}>
                       {isAssistant ? <Bot className="w-3 h-3 md:w-4 h-4" /> : <User className="w-3 h-3 md:w-4 h-4" />}
                     </div>
-                    <span className="text-[10px] md:text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-[10px] md:text-xs font-headline font-bold uppercase tracking-wider text-muted-foreground/80">
                       {msg.role || (isAssistant ? "Assistant" : "User")}
                     </span>
                     {date && (
-                      <span className="hidden sm:inline text-[9px] md:text-[10px] text-muted-foreground font-mono">
+                      <span className="hidden sm:inline text-[9px] md:text-[10px] text-muted-foreground/60 font-body">
                         {format(date, "MMM d, h:mm:ss a")}
                       </span>
                     )}
                   </div>
                   
                   <div className={cn(
-                    "relative max-w-[90%] md:max-w-[85%] px-4 py-3 md:px-5 md:py-4 rounded-2xl shadow-sm",
+                    "relative max-w-[90%] md:max-w-[85%] px-4 py-3 md:px-5 md:py-4 rounded-2xl shadow-md",
                     isAssistant 
                       ? "bg-white border border-border text-foreground rounded-tl-none" 
-                      : "bg-primary text-primary-foreground rounded-tr-none"
+                      : "bg-primary text-white rounded-tr-none"
                   )}>
                     <div className={cn(
-                      "prose prose-xs md:prose-sm max-w-none break-words",
-                      isAssistant ? "prose-neutral" : "prose-invert"
+                      "prose prose-xs md:prose-sm max-w-none break-words font-body",
+                      isAssistant ? "prose-neutral" : "prose-invert !text-white"
                     )}>
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>
                         {msg.content}
@@ -150,7 +150,7 @@ export default function ConversationPage() {
                     </div>
                   </div>
                   {date && (
-                    <span className="sm:hidden text-[9px] text-muted-foreground px-1">
+                    <span className="sm:hidden text-[9px] text-muted-foreground/60 px-1 font-body">
                       {format(date, "h:mm a")}
                     </span>
                   )}
@@ -158,28 +158,9 @@ export default function ConversationPage() {
               );
             })
           )}
-          <div ref={scrollRef} className="h-4" />
+          <div ref={scrollRef} className="h-8" />
         </div>
       </ScrollArea>
     </div>
-  );
-}
-
-function MessageSquareIcon({ className }: { className?: string }) {
-  return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="24" 
-      height="24" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
-      className={className}
-    >
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-    </svg>
   );
 }
