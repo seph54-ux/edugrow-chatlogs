@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -43,7 +42,7 @@ export default function LoginPage() {
               <LogIn className="w-8 h-8 text-primary" />
             </div>
           </div>
-          <CardTitle className="text-2xl font-headline font-bold text-primary">ChatStream Viewer</CardTitle>
+          <CardTitle className="text-2xl font-headline font-bold text-primary">Edugrow ChatLogs</CardTitle>
           <CardDescription>
             Enter your credentials to access the secure logs
           </CardDescription>

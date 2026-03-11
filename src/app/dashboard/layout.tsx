@@ -1,4 +1,3 @@
-
 "use client";
 
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
@@ -7,7 +6,7 @@ import { signOut } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
 import { useRouter, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
+import { collection, query, onSnapshot } from "firebase/firestore";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +40,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <div className="bg-primary p-2 rounded-lg">
                 <History className="w-5 h-5 text-white" />
               </div>
-              <span className="font-headline font-bold text-primary text-lg">StreamLogs</span>
+              <span className="font-headline font-bold text-primary text-lg">Edugrow ChatLogs</span>
             </div>
           </SidebarHeader>
           <SidebarContent className="p-2">

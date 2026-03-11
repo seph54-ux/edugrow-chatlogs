@@ -1,18 +1,17 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/components/auth-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'ChatStream Viewer',
+  title: 'Edugrow ChatLogs',
   description: 'Securely view and manage chat logs stored in Firestore',
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.NewNode;
 }>) {
   return (
     <html lang="en">

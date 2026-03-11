@@ -1,6 +1,6 @@
 "use client";
 
-import { History, MessageSquare, Menu } from "lucide-react";
+import { History, MessageSquare } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export default function DashboardPage() {
@@ -9,14 +9,14 @@ export default function DashboardPage() {
       {/* Mobile Top Bar */}
       <header className="md:hidden flex items-center p-4 border-b bg-white">
         <SidebarTrigger />
-        <span className="ml-2 font-headline font-bold text-primary">StreamLogs</span>
+        <span className="ml-2 font-headline font-bold text-primary">Edugrow ChatLogs</span>
       </header>
 
       <div className="flex flex-col items-center justify-center flex-1 text-center p-6 md:p-8">
         <div className="p-4 md:p-6 rounded-full bg-primary/5 mb-6">
           <MessageSquare className="w-12 h-12 md:w-16 md:h-16 text-primary/40" />
         </div>
-        <h1 className="text-2xl md:text-3xl font-headline font-bold text-foreground mb-4">Welcome to ChatStream Viewer</h1>
+        <h1 className="text-2xl md:text-3xl font-headline font-bold text-foreground mb-4">Welcome to Edugrow ChatLogs</h1>
         <p className="text-sm md:text-base text-muted-foreground max-w-md mx-auto leading-relaxed">
           Select a conversation from the sidebar to view detailed message logs, roles, and timestamps.
         </p>
