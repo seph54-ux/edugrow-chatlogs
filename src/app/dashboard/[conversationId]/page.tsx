@@ -93,8 +93,8 @@ export default function ConversationPage() {
       </header>
 
       {/* Messages Area */}
-      <ScrollArea className="flex-1 px-4 py-6 md:py-8">
-        <div className="max-w-4xl mx-auto space-y-6 md:space-y-8">
+      <ScrollArea className="flex-1 px-4 py-6 md:py-8 bg-slate-50/30">
+        <div className="max-w-4xl mx-auto space-y-6 md:space-y-8 pb-10">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-muted-foreground/30">
               <MessageSquare className="w-16 h-16 mb-4 opacity-20" />
@@ -102,8 +102,14 @@ export default function ConversationPage() {
             </div>
           ) : (
             messages.map((msg, index) => {
-              const roleLower = msg.role?.toLowerCase();
-              const isAssistant = roleLower === "assistant" || roleLower === "bot" || roleLower === "ai" || roleLower === "system";
+              const roleLower = msg.role?.toLowerCase() || "user";
+              // Expanded role detection for consistency
+              const isAssistant = roleLower === "assistant" || 
+                                roleLower === "bot" || 
+                                roleLower === "ai" || 
+                                roleLower === "system" ||
+                                roleLower === "model";
+              
               const date = msg.createdAt ? msg.createdAt.toDate() : null;
 
               return (
@@ -114,18 +120,19 @@ export default function ConversationPage() {
                     isAssistant ? "items-start" : "items-end"
                   )}
                 >
+                  {/* Label / Meta */}
                   <div className={cn(
                     "flex items-center gap-2 mb-0.5 px-1",
                     isAssistant ? "flex-row" : "flex-row-reverse"
                   )}>
                     <div className={cn(
                       "p-1 rounded-md",
-                      isAssistant ? "bg-accent/20 text-primary" : "bg-primary/10 text-primary"
+                      isAssistant ? "bg-foreground/10 text-foreground" : "bg-primary/10 text-primary"
                     )}>
                       {isAssistant ? <Bot className="w-3 h-3 md:w-4 h-4" /> : <User className="w-3 h-3 md:w-4 h-4" />}
                     </div>
                     <span className="text-[10px] md:text-xs font-headline font-bold uppercase tracking-wider text-muted-foreground/80">
-                      {msg.role || (isAssistant ? "Assistant" : "User")}
+                      {isAssistant ? "Edugrow AI" : "User"}
                     </span>
                     {date && (
                       <span className="hidden sm:inline text-[9px] md:text-[10px] text-muted-foreground/60 font-body">
@@ -134,11 +141,12 @@ export default function ConversationPage() {
                     )}
                   </div>
                   
+                  {/* Bubble */}
                   <div className={cn(
-                    "relative max-w-[90%] md:max-w-[85%] px-4 py-3 md:px-5 md:py-4 rounded-2xl shadow-lg transition-colors duration-200",
+                    "relative max-w-[90%] md:max-w-[85%] px-4 py-3 md:px-5 md:py-4 rounded-2xl shadow-md transition-all duration-200",
                     isAssistant 
-                      ? "bg-foreground text-white rounded-tl-none" 
-                      : "bg-primary text-white rounded-tr-none"
+                      ? "bg-foreground text-white rounded-tl-none border border-foreground/5" 
+                      : "bg-primary text-white rounded-tr-none border border-primary/5"
                   )}>
                     <div className={cn(
                       "prose prose-xs md:prose-sm max-w-none break-words font-body prose-invert !text-white",
@@ -148,6 +156,7 @@ export default function ConversationPage() {
                       </ReactMarkdown>
                     </div>
                   </div>
+
                   {date && (
                     <span className="sm:hidden text-[9px] text-muted-foreground/60 px-1 font-body">
                       {format(date, "h:mm a")}
@@ -157,7 +166,7 @@ export default function ConversationPage() {
               );
             })
           )}
-          <div ref={scrollRef} className="h-8" />
+          <div ref={scrollRef} className="h-4" />
         </div>
       </ScrollArea>
     </div>
