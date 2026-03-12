@@ -135,14 +135,13 @@ export default function ConversationPage() {
                   </div>
                   
                   <div className={cn(
-                    "relative max-w-[90%] md:max-w-[85%] px-4 py-3 md:px-5 md:py-4 rounded-2xl shadow-md",
+                    "relative max-w-[90%] md:max-w-[85%] px-4 py-3 md:px-5 md:py-4 rounded-2xl shadow-lg transition-colors duration-200",
                     isAssistant 
-                      ? "bg-white border border-border text-foreground rounded-tl-none" 
+                      ? "bg-foreground text-white rounded-tl-none" 
                       : "bg-primary text-white rounded-tr-none"
                   )}>
                     <div className={cn(
-                      "prose prose-xs md:prose-sm max-w-none break-words font-body",
-                      isAssistant ? "prose-neutral" : "prose-invert !text-white"
+                      "prose prose-xs md:prose-sm max-w-none break-words font-body prose-invert !text-white",
                     )}>
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>
                         {msg.content}
